@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sri Lankan NIC Parser & Builder</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .card-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1.5rem;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 30px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .result-card {
+            margin-top: 1rem;
+            border-left: 5px solid #28a745;
+        }
+        .error-card {
+            margin-top: 1rem;
+            border-left: 5px solid #dc3545;
+        }
+        .nav-tabs .nav-link {
+            border-radius: 15px 15px 0 0;
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+        }
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .info-badge {
+            background: linear-gradient(45deg, #17a2b8, #007bff);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-4">
+                    <h1 class="text-white mb-3">
+                        <i class="fas fa-id-card me-3"></i>
+                        Sri Lankan NIC Parser & Builder
+                    </h1>
+                    <p class="text-white-50">Parse, validate, and generate Sri Lankan National Identity Card numbers</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <ul class="nav nav-tabs card-header-tabs" id="mainTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="parser-tab" data-bs-toggle="tab" data-bs-target="#parser" type="button" role="tab">
+                                    <i class="fas fa-search me-2"></i>Parse NIC
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="builder-tab" data-bs-toggle="tab" data-bs-target="#builder" type="button" role="tab">
+                                    <i class="fas fa-tools me-2"></i>Build NIC
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">
+                                    <i class="fas fa-info-circle me-2"></i>Information
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content" id="mainTabsContent">
+                            <!-- Parser Tab -->
+                            <div class="tab-pane fade show active" id="parser" role="tabpanel">
+                                <h5 class="mb-4"><i class="fas fa-search text-primary me-2"></i>Parse & Validate NIC Number</h5>
+                                <form id="parserForm">
+                                    <div class="mb-3">
+                                        <label for="nicInput" class="form-label">Enter NIC Number</label>
+                                        <input type="text" class="form-control" id="nicInput" placeholder="e.g., 922602573v or 201626085734" maxlength="12">
+                                        <div class="form-text">
+                                            Supports both old format (9-10 digits) and new format (12 digits)
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-2"></i>Parse NIC
+                                    </button>
+                                </form>
+                                <div id="parserResult"></div>
+                            </div>
+
+                            <!-- Builder Tab -->
+                            <div class="tab-pane fade" id="builder" role="tabpanel">
+                                <h5 class="mb-4"><i class="fas fa-tools text-primary me-2"></i>Build New NIC Number</h5>
+                                <form id="builderForm">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="birthYear" class="form-label">Birth Year</label>
+                                            <input type="number" class="form-control" id="birthYear" min="1900" max="2100" placeholder="1992">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="birthMonth" class="form-label">Birth Month</label>
+                                            <select class="form-control" id="birthMonth">
+                                                <option value="">Select Month</option>
+                                                <option value="1">January</option>
+                                                <option value="2">February</option>
+                                                <option value="3">March</option>
+                                                <option value="4">April</option>
+                                                <option value="5">May</option>
+                                                <option value="6">June</option>
+                                                <option value="7">July</option>
+                                                <option value="8">August</option>
+                                                <option value="9">September</option>
+                                                <option value="10">October</option>
+                                                <option value="11">November</option>
+                                                <option value="12">December</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="birthDay" class="form-label">Birth Day</label>
+                                            <input type="number" class="form-control" id="birthDay" min="1" max="31" placeholder="16">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="gender" class="form-label">Gender</label>
+                                            <select class="form-control" id="gender">
+                                                <option value="">Select Gender</option>
+                                                <option value="M">Male</option>
+                                                <option value="F">Female</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="serialNumber" class="form-label">Serial Number</label>
+                                            <input type="text" class="form-control" id="serialNumber" placeholder="2573" maxlength="5">
+                                            <div class="form-text">4-5 digit serial number</div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-tools me-2"></i>Build NIC
+                                    </button>
+                                </form>
+                                <div id="builderResult"></div>
+                            </div>
+
+                            <!-- Info Tab -->
+                            <div class="tab-pane fade" id="info" role="tabpanel">
+                                <h5 class="mb-4"><i class="fas fa-info-circle text-primary me-2"></i>About Sri Lankan NIC Numbers</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="text-primary">Old Format (Pre-2016)</h6>
+                                        <ul class="list-unstyled">
+                                            <li><i class="fas fa-check text-success me-2"></i>9 or 10 digits</li>
+                                            <li><i class="fas fa-check text-success me-2"></i>Ends with 'V' or 'v' (optional)</li>
+                                            <li><i class="fas fa-check text-success me-2"></i>Example: 922602573v</li>
+                                        </ul>
+                                        
+                                        <h6 class="text-primary mt-4">New Format (2016+)</h6>
+                                        <ul class="list-unstyled">
+                                            <li><i class="fas fa-check text-success me-2"></i>12 digits</li>
+                                            <li><i class="fas fa-check text-success me-2"></i>No letter suffix</li>
+                                            <li><i class="fas fa-check text-success me-2"></i>Example: 201626085734</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-primary">Format Structure</h6>
+                                        <div class="info-badge mb-2">Year (2 or 4 digits)</div>
+                                        <div class="info-badge mb-2">Day of Year (3 digits)</div>
+                                        <div class="info-badge mb-2">Serial Number (4-5 digits)</div>
+                                        
+                                        <h6 class="text-primary mt-4">Gender Encoding</h6>
+                                        <ul class="list-unstyled">
+                                            <li><i class="fas fa-male text-primary me-2"></i>Male: Day of year as-is</li>
+                                            <li><i class="fas fa-female text-danger me-2"></i>Female: Day of year + 500</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-white-50">
+                        <i class="fas fa-code me-2"></i>
+                        Powered by SLWDC NIC Parser Library
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -15,6 +15,12 @@ class Parser {
     public const ID_FORMAT_2016 = 2;
     private array $data_components = [];
 
+    /**
+     * Parse and validate a Sri Lankan NIC number
+     *
+     * @param string $id_number The NIC number to parse
+     * @throws InvalidArgumentException If the NIC number is invalid
+     */
     public function __construct(string $id_number) {
         $this->parse($id_number);
     }
@@ -58,7 +64,7 @@ class Parser {
 
     private function checkBirthYear(int $year): void {
         if ($year < 1900 || $year > 2100) {
-            throw new InvalidArgumentException('Birth year is out ff 1900-2100 range', 200);
+            throw new InvalidArgumentException('Birth year is out of 1900-2100 range', 200);
         }
     }
 
@@ -95,18 +101,38 @@ class Parser {
         }
     }
 
+    /**
+     * Added Return line to Get the birthday from the NIC number
+     *
+     * @return DateTime The birthday as a DateTime object
+     */
     public function getBirthday(): DateTime {
         return $this->data_components['date'];
     }
 
+    /**
+     * Get the serial number from the NIC
+     *
+     * @return string The serial number
+     */
     public function getSerialNumber(): string {
         return (string)$this->data_components['serial'];
     }
 
+    /**
+     * Get the format of the NIC number
+     *
+     * @return int Either ID_FORMAT_PRE_2016 or ID_FORMAT_2016
+     */
     public function getFormat(): int {
         return $this->data_components['format'];
     }
 
+    /**
+     * Get the gender from the NIC number
+     *
+     * @return string 'M' for male, 'F' for female
+     */
     public function getGender(): string {
         return $this->data_components['gender'];
     }
